@@ -4,13 +4,11 @@ const Feed = () => {
   const [posts, setPosts] = useState([]);
 
   useEffect(() => {
-  fetch("/api/posts")
-    .then(res => res.json())
-    .then(data => {
-      console.log("Fetched posts:", data); 
-    })
-    .catch(err => console.error("Error fetching posts:", err));
-}, []);
+    fetch("http://localhost:5000/api/posts") // or just "/api/posts" if you set proxy
+      .then(res => res.json())
+      .then(data => setPosts(data))
+      .catch(err => console.error("Error fetching posts:", err));
+  }, []);
 
 
   return (

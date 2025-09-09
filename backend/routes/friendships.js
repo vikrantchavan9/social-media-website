@@ -1,27 +1,27 @@
 import express from "express";
+import Friendship from "../models/Friendship.js";
+
 const router = express.Router();
 
-let friendRequests = [
-  { id: 1, from: "Charlie", to: "Alice", status: "pending" },
-  { id: 2, from: "Diana", to: "Bob", status: "pending" },
-];
-
-// Get all friend requests
-router.get("/", (req, res) => res.json(friendRequests));
-
-router.put("/:id/accept", (req, res) => {
-  const reqItem = friendRequests.find(r => r.id == req.params.id);
-  if (!reqItem) return res.status(404).json({ msg: "Request not found" });
-  reqItem.status = "accepted";
-  res.json(reqItem);
+// Send friend request
+router.post("/", async (req, res) => {
+  const { requester, recipient } = req.body;
+  const friendship = new Friendship({ requester, recipient });
+  await friendship.save();
+  res.json(friendship);
 });
 
-// Deny request
-router.put("/:id/deny", (req, res) => {
-  const reqItem = friendRequests.find(r => r.id == req.params.id);
-  if (!reqItem) return res.status(404).json({ msg: "Request not found" });
-  reqItem.status = "denied";
-  res.json(reqItem);
+// Accept/Reject friend request
+router.put("/:id", async (req, res) => {
+  const { status } = req.body;
+  const updated = await Friendship.findByIdAndUpdate(req.params.id, { status }, { new: true });
+  res.json(updated);
+});
+
+// Get all friendships
+router.get("/", async (req, res) => {
+  const friendships = await Friendship.find().populate("requester recipient");
+  res.json(friendships);
 });
 
 export default router;
